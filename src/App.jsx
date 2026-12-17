@@ -2563,6 +2563,7 @@ function InquirySheet(props) {
         setMadeName(nm);
         if (props.ensureChildren) props.ensureChildren(true); // ★ 방금 통합본에 만든 아동이 명단에 바로 보이게 새로 불러옴
         setStatus("등록");
+        latest.current.status = "등록"; // 등록 직후 메모를 써도 상태가 되돌아가지 않게
         setDupWarn("");
         setBusy(false);
         setMsg("등록했습니다. 통합본에 아동이 만들어졌습니다. 아래 링크를 학부모께 보내 주세요.");
@@ -2661,6 +2662,7 @@ function InquirySheet(props) {
         setMadeName(pickedChild.name || "");
         if (props.ensureChildren) props.ensureChildren(true); // ★ 명단 새로 불러옴
         setStatus("등록");
+        latest.current.status = "등록"; // 등록 직후 메모를 써도 상태가 되돌아가지 않게
         setBusy(false);
         setMsg("연결했습니다. 아래 링크를 학부모께 보내 주세요.");
         props.onSaved(
