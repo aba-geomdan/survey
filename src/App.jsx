@@ -702,7 +702,7 @@ const INQ_Q = [
     placeholder: "예: 김○○ (어머니)" },
   { id: "phone", n: 7, label: "연락처", type: "tel", required: true,
     placeholder: "010-0000-0000" },
-  { id: "address", n: 8, label: "주소", type: "line", placeholder: "예: 검단구 당하동 (동까지만)" },
+  { id: "address", n: 8, label: "주소", type: "line", placeholder: "예: 검단구 당하동" },
 
   { sec: "발달·치료 이력", note: "알고 계신 만큼만 적어 주시면 됩니다." },
   { id: "diagnosis", n: 9, label: "발달 관련 검사나 진단을 받은 적이 있나요?", type: "single",
