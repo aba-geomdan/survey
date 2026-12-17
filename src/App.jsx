@@ -31,11 +31,11 @@ const PK = "#F5A0B1";
 const PKD = "#D4728A";
 const PKL = "#FFF0F3";
 
-const STATUSES = ["상담예정", "등록", "대기", "미등록"];
+const STATUSES = ["상담예정", "등록", "대기", "미등록", "상담취소"];
 function badgeClass(s) {
   if (s === "상담예정") return "badge-new";
   if (s === "대기") return "badge-wait";
-  if (s === "미등록") return "badge-off";
+  if (s === "미등록" || s === "상담취소") return "badge-off";
   return "";
 }
 
