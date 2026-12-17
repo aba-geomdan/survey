@@ -702,22 +702,26 @@ const INQ_Q = [
     placeholder: "예: 김○○ (어머니)" },
   { id: "phone", n: 7, label: "연락처", type: "tel", required: true,
     placeholder: "010-0000-0000" },
+  { id: "address", n: 8, label: "주소", type: "line", placeholder: "예: 검단구 당하동 (동까지만)" },
 
   { sec: "발달·치료 이력", note: "알고 계신 만큼만 적어 주시면 됩니다." },
-  { id: "diagnosis", n: 8, label: "발달 관련 검사나 진단을 받은 적이 있나요?", type: "single",
+  { id: "diagnosis", n: 9, label: "발달 관련 검사나 진단을 받은 적이 있나요?", type: "single",
     options: ["없음", "검사만 받음", "진단 받음", "진행 중"],
-    note: "진단명은 적지 않으셔도 됩니다. 검사 보고서가 있으시면 상담 때 가져와 주세요." },
-  { id: "therapy", n: 9, label: "받고 있거나 받았던 치료·교육이 있나요?", type: "multi",
+    detailOn: "진단 받음", detailLabel: "진단명과 진단받은 시기 (예: 2025년 봄)",
+    note: "검사 보고서가 있으시면 상담 때 가져와 주세요." },
+  { id: "medicine", n: 10, label: "현재 복용 중인 약이 있나요?", type: "yesno",
+    detailLabel: "약 이름, 복용 이유, 언제부터 드셨는지 아시는 만큼 적어 주세요" },
+  { id: "therapy", n: 11, label: "받고 있거나 받았던 치료·교육이 있나요?", type: "multi",
     options: ["언어치료", "감각통합치료", "놀이치료", "미술·음악치료", "ABA·행동치료", "없음"], etc: true,
     exclusive: ["없음"] },
 
   { sec: "요즘 아이 모습" },
-  { id: "requestHow", n: 10, label: "원하는 것이 있을 때 주로 어떻게 알리나요?", type: "multi",
+  { id: "requestHow", n: 12, label: "원하는 것이 있을 때 주로 어떻게 알리나요?", type: "multi",
     options: ["말로 한다", "가리킨다", "손을 끌고 간다", "그림·카드를 쓴다", "몸짓으로 알린다", "울거나 떼를 쓴다"],
     etc: true },
-  { id: "hardest", n: 11, label: "요즘 가장 어려운 점과, 주로 어떤 때 그런지 적어 주세요", type: "text",
+  { id: "hardest", n: 13, label: "요즘 가장 어려운 점과, 주로 어떤 때 그런지 적어 주세요", type: "text",
     note: "예: 원하는 걸 못 하게 하면 울면서 누워요 · 어린이집 등원할 때 힘들어해요" },
-  { id: "concern", n: 12, label: "도움이 필요한 부분을 모두 골라 주세요", type: "multi",
+  { id: "concern", n: 14, label: "도움이 필요한 부분을 모두 골라 주세요", type: "multi",
     options: CONCERNS, required: true, note: "고르신 것에 맞는 짧은 질문이 아래에 나옵니다." },
 
   /* ── 고른 부분마다 2문항 ─────────────────────────────── */
@@ -763,13 +767,13 @@ const INQ_Q = [
     etc: true, exclusive: ["특별히 없음"], showIf: { id: "concern", anyOf: ["일상생활"] } },
 
   { sec: "희망 사항" },
-  { id: "days", n: 13, label: "희망 요일", type: "multi",
+  { id: "days", n: 15, label: "희망 요일", type: "multi",
     options: ["월", "화", "수", "목", "금"] },
-  { id: "times", n: 14, label: "희망 시간대", type: "multi",
+  { id: "times", n: 16, label: "희망 시간대", type: "multi",
     options: ["오전", "이른 오후 (12~3시)", "늦은 오후 (3~6시)"] },
-  { id: "source", n: 15, label: "저희를 어떻게 알게 되셨나요?", type: "single", required: true,
+  { id: "source", n: 17, label: "저희를 어떻게 알게 되셨나요?", type: "single", required: true,
     options: ["홈페이지", "인스타그램", "블로그", "지인 소개", "인쇄물·현수막", "검색"], etc: true },
-  { id: "question", n: 16, label: "상담에서 가장 알고 싶은 점이나 기대하시는 도움", type: "text" },
+  { id: "question", n: 18, label: "상담에서 가장 알고 싶은 점이나 기대하시는 도움", type: "text" },
 
   // ── 예전 신청서에만 있던 문항 — 새 신청서에는 나오지 않고, 예전 신청서를 볼 때 답이 있을 때만 보인다 ──
   { sec: "예전 신청서 항목", legacy: true },
@@ -855,7 +859,7 @@ function answerText(q, val) {
     const str = (x) => (x == null ? "" : String(x));
     const list = (x) => (Array.isArray(x) ? x.map(str).filter(Boolean) : (x ? [str(x)] : []));
     if (q.type === "single") {
-      return [str(val.v), str(val.etc)].filter(Boolean).join(" · ");
+      return [str(val.v), str(val.etc), str(val.detail)].filter(Boolean).join(" · ");
     }
     if (q.type === "multi" || q.type === "pick") {
       const parts = list(val.v);
@@ -1127,7 +1131,9 @@ function QuestionList(props) {
                       key={opt}
                       on={a.v === opt}
                       onClick={function () {
-                        patch(q.id, { v: a.v === opt ? "" : opt });
+                        const nv = a.v === opt ? "" : opt;
+                        // 적는 칸이 닫히면 적어 둔 내용도 함께 비운다 (안 보이는 글이 제출되지 않게)
+                        patch(q.id, q.detailOn && nv !== q.detailOn ? { v: nv, detail: "" } : { v: nv });
                       }}
                     >
                       {opt}
@@ -1135,6 +1141,17 @@ function QuestionList(props) {
                   );
                 })}
               </div>
+              {q.detailOn && a.v === q.detailOn ? (
+                <textarea
+                  className="inp ta"
+                  rows={2}
+                  placeholder={q.detailLabel}
+                  value={a.detail || ""}
+                  onChange={function (e) {
+                    patch(q.id, { detail: e.target.value });
+                  }}
+                />
+              ) : null}
               {q.etc ? (
                 <input
                   className="inp"
